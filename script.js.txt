@@ -1,0 +1,75 @@
+const board = document.getElementById("gameBoard");
+const statusText = document.getElementById("status");
+
+let values = [1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8];
+let firstCard = null;
+let secondCard = null;
+let lockBoard = false;
+let moves = 0;
+let matches = 0;
+
+// shuffle
+values.sort(() => 0.5 - Math.random());
+
+// create cards
+values.forEach(value => {
+  const card = document.createElement("div");
+  card.classList.add("card");
+  card.dataset.value = value;
+  card.innerText = "?";
+
+  card.addEventListener("click", () => flipCard(card));
+
+  board.appendChild(card);
+});
+
+function flipCard(card) {
+  if (lockBoard) return;
+  if (card.classList.contains("revealed")) return;
+
+  card.classList.add("revealed");
+  card.innerText = card.dataset.value;
+
+  if (!firstCard) {
+    firstCard = card;
+    return;
+  }
+
+  secondCard = card;
+  moves++;
+  statusText.innerText = `Moves: ${moves}`;
+
+  checkMatch();
+}
+
+function checkMatch() {
+  if (firstCard.dataset.value === secondCard.dataset.value) {
+    firstCard.classList.add("matched");
+    secondCard.classList.add("matched");
+    matches++;
+
+    resetTurn();
+
+    if (matches === 8) {
+      setTimeout(() => alert("🎉 You Win!"), 300);
+    }
+
+  } else {
+    lockBoard = true;
+
+    setTimeout(() => {
+      firstCard.classList.remove("revealed");
+      secondCard.classList.remove("revealed");
+      firstCard.innerText = "?";
+      secondCard.innerText = "?";
+
+      resetTurn();
+    }, 800);
+  }
+}
+
+function resetTurn() {
+  firstCard = null;
+  secondCard = null;
+  lockBoard = false;
+}
